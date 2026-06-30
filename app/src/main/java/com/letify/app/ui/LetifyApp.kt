@@ -261,6 +261,8 @@ fun LetifyApp() {
                         when (tab) {
                             Tab.Home -> HomeScreen(
                                 onAddWeight = { push(AddOverlay.Weight) },
+                                onAddMeal = { push(AddOverlay.Nutrition) },
+                                onAddSleep = { push(AddOverlay.Sleep) },
                             )
                             Tab.Nutrition -> NutritionScreen(
                                 onAddMeal = { push(AddOverlay.Nutrition) },
