@@ -12,8 +12,8 @@ android {
         applicationId = "com.letify.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 151
-        versionName = "r151-peek-and-fixes"
+        versionCode = 152
+        versionName = "r152-peek-and-fixes"
         vectorDrawables { useSupportLibrary = true }
     }
 
