@@ -760,36 +760,13 @@ fun PlanScreen(
             }
         }
 
-        // ------------- LAYER 5 : multi-select drag layer + top bar ------------
-        if (selectionMode) {
-            // Transparent gesture layer: tap toggles one task, drag "paints"
-            // selection across every task the finger passes over.
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .zIndex(8f)
-                    .pointerInput(Unit) {
-                        detectTapGestures { pos ->
-                            val hit = taskBounds.entries.firstOrNull { it.value.contains(pos) }?.key
-                            if (hit != null) {
-                                if (hit in selectedIds) selectedIds.remove(hit) else selectedIds.add(hit)
-                            }
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        detectDragGestures(
-                            onDragStart = { pos ->
-                                val hit = taskBounds.entries.firstOrNull { it.value.contains(pos) }?.key
-                                if (hit != null && hit !in selectedIds) selectedIds.add(hit)
-                            },
-                            onDrag = { change, _ ->
-                                val hit = taskBounds.entries.firstOrNull { it.value.contains(change.position) }?.key
-                                if (hit != null && hit !in selectedIds) selectedIds.add(hit)
-                            },
-                        )
-                    },
-            )
-        }
+        // ------------- LAYER 5 : multi-select top bar ------------
+        // The former full-screen gesture layer was removed (#n4552): it sat
+        // above the schedule list at zIndex 8 and swallowed vertical drags, so
+        // the list could not be scrolled while selecting. Selection is now
+        // driven by tapping the cards themselves (see TaskCard /
+        // SubtaskTaskCard `onTap`), which leaves vertical scrolling to the
+        // list underneath.
 
         // Top bar animates in/out smoothly (slide down + fade), so entering and
         // leaving selection mode is a soft transition rather than a hard cut.
@@ -1668,7 +1645,7 @@ private fun TaskCard(
             .background(Letify.colors.container)
             .peekGesture(
                 longPressEnabled = !selecting,
-                onTap = {},
+                onTap = { if (selecting) interaction?.onToggleSelect(task.id) },
                 onPeekStart = { p -> if (!selecting) interaction?.onTaskPeekStart(task.id, p, false) },
                 onPeekMove = { p -> interaction?.onPeekMove(p) },
                 onPeekEnd = { interaction?.onPeekEnd() },
@@ -1825,7 +1802,7 @@ private fun SubtaskTaskCard(task: TaskItem, dateKey: String) {
                     .fillMaxWidth()
                     .peekGesture(
                         longPressEnabled = !selecting,
-                        onTap = { if (!selecting) expanded = !expanded },
+                        onTap = { if (selecting) interaction?.onToggleSelect(task.id) else expanded = !expanded },
                         onPeekStart = { p -> if (!selecting) interaction?.onTaskPeekStart(task.id, p, expanded) },
                         onPeekMove = { p -> interaction?.onPeekMove(p) },
                         onPeekEnd = { interaction?.onPeekEnd() },
@@ -2106,7 +2083,13 @@ private fun PeekOverlay(
     // row (e.g. a plain long-press with no drag) keep the menu open so the user
     // can still tap an item.
     LaunchedEffect(releaseSignal) {
-        if (releaseSignal > 0 && hovered != -1) items[hovered].onClick()
+        // Finger lifted. The peek menu only lives while the finger is held:
+        // if the finger was resting on a menu row, fire that row; otherwise
+        // the press is simply over, so dismiss the whole peek and let
+        // everything settle back to normal.
+        if (releaseSignal > 0) {
+            if (hovered != -1) items[hovered].onClick() else onDismiss()
+        }
     }
 
     Box(Modifier.fillMaxSize().zIndex(10f)) {
@@ -2415,10 +2398,10 @@ private fun SelectionTopBar(
             .height(TitleHeight),
     ) {
         Row(
+            // #n6351 — redesign: no card container. The selection bar now sits
+            // directly on the page (no rounded filled container behind it).
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(20.dp))
-                .background(Letify.colors.container)
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

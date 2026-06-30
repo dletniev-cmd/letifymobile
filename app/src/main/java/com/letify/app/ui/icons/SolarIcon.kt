@@ -106,7 +106,7 @@ object SolarIconLoader {
      */
     private val NAVBAR_ICONS = arrayOf(
         "home-2-bold-duotone",
-        "chef-hat-bold-duotone",
+        "apple-bold-duotone",
         "calendar-bold-duotone",
         "chart-2-bold-duotone",
         "user-bold-duotone",

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 # contents: write is required so the build can publish a GitHub Release with
-# the signed APK attached (read alone is enough only for building).
+# the signed APK attached.
 permissions:
   contents: write
 
@@ -47,19 +47,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: letify-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      # Release is signed with the in-repo letify-release.jks (signing config
-      # lives in app/build.gradle.kts), so the output installs directly on a
-      # device without any extra steps.
+      # Release only — signed with the in-repo letify-release.jks (signing
+      # config lives in app/build.gradle.kts), so the output installs directly
+      # on a device without any extra steps.
       - name: Build Release APK (signed)
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
@@ -71,9 +61,8 @@ jobs:
           if-no-files-found: error
 
       # On every push to the default branch, publish the signed release APK as
-      # a downloadable GitHub Release. This makes the installable APK one click
-      # away (Releases tab) instead of being zipped inside Actions artifacts.
-      # Uses the built-in GITHUB_TOKEN automatically.
+      # a downloadable GitHub Release (one click from the Releases tab). Uses
+      # the built-in GITHUB_TOKEN automatically.
       - name: Publish GitHub Release
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: softprops/action-gh-release@v2

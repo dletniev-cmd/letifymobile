@@ -68,7 +68,7 @@ fun NutritionScreen(onAddMeal: () -> Unit = {}) {
             SegmentedTabs(
                 items = listOf(
                     SegItem("water", "Вода", "bottle-bold-duotone"),
-                    SegItem("food", "Еда", "chef-hat-bold-duotone"),
+                    SegItem("food", "Еда", "apple-bold-duotone"),
                 ),
                 selected = tab,
                 onSelect = { tab = it },

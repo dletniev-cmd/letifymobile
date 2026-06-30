@@ -59,7 +59,7 @@ import com.letify.app.ui.theme.LetifyColors
  */
 fun tabIcon(tab: Tab): String = when (tab) {
     Tab.Home -> "home-2-bold-duotone"
-    Tab.Nutrition -> "chef-hat-bold-duotone"
+    Tab.Nutrition -> "apple-bold-duotone"
     Tab.Plan -> "calendar-bold-duotone"
     Tab.Profile -> "user-bold-duotone"
 }
