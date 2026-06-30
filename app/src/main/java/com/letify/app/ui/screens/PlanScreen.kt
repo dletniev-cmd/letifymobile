@@ -2393,6 +2393,12 @@ private fun SelectionTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .zIndex(9f)
+            // Opaque page-colour backing across the whole top band (status bar
+            // included, before the insets/padding) so the pinned «план» title
+            // and the docked habit cluster underneath don't bleed through the
+            // selection bar. No rounded container (per #n6351) — just the page
+            // colour, edge to edge.
+            .background(Letify.colors.bg)
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = ScrollTopPadding, start = 16.dp, end = 16.dp)
             .height(TitleHeight),

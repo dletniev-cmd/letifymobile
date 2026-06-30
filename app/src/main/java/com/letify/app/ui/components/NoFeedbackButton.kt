@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -94,21 +95,32 @@ fun Modifier.peekGesture(
 ): Modifier {
     val haptics = LocalHapticFeedback.current
     var origin by remember { mutableStateOf(Offset.Zero) }
+    // The pointerInput blocks below are keyed on a constant (Unit) /
+    // longPressEnabled, so their lambdas capture the callback closures from the
+    // composition that first launched them. Cards composed BEFORE entering
+    // selection mode (or before a state like `expanded` changed) would then keep
+    // firing a STALE onTap — which is why selecting some tasks and expanding
+    // subtask cards silently stopped working. rememberUpdatedState keeps a live
+    // handle to the latest callbacks without restarting the gesture detector.
+    val tap by rememberUpdatedState(onTap)
+    val peekStart by rememberUpdatedState(onPeekStart)
+    val peekMove by rememberUpdatedState(onPeekMove)
+    val peekEnd by rememberUpdatedState(onPeekEnd)
     return this
         .onGloballyPositioned { origin = it.positionInWindow() }
         .pointerInput(Unit) {
-            detectTapGestures(onTap = { onTap() })
+            detectTapGestures(onTap = { tap() })
         }
         .pointerInput(longPressEnabled) {
             if (longPressEnabled) {
                 detectDragGesturesAfterLongPress(
                     onDragStart = { off ->
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onPeekStart(origin + off)
+                        peekStart(origin + off)
                     },
-                    onDrag = { change, _ -> onPeekMove(origin + change.position) },
-                    onDragEnd = { onPeekEnd() },
-                    onDragCancel = { onPeekEnd() },
+                    onDrag = { change, _ -> peekMove(origin + change.position) },
+                    onDragEnd = { peekEnd() },
+                    onDragCancel = { peekEnd() },
                 )
             }
         }
